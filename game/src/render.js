@@ -613,7 +613,7 @@ function drawTitleOverlay(ctx, state) {
   ctx.font = '600 20px Georgia, serif';
   const blink = 0.65 + Math.sin(state.time * 2) * 0.35;
   ctx.globalAlpha = blink;
-  ctx.fillText('— Click to begin —', 550, 360);
+  ctx.fillText('— Click to begin —', 550, 332);
   ctx.globalAlpha = 1;
   // The story line, in a dialogue box of its own, so the first frame already
   // shows a scene, a character, hotspots, a line of dialogue and the satchel.

@@ -45,6 +45,8 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  // A one-line receipt on stdout, so a local run shows what was handed in.
+  console.log(dossierReceipt(out));
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the
@@ -55,6 +57,45 @@ try {
 }
 
 // ---- dossier refusals: every refusal buildDossier would make, one line each ----
+
+/**
+ * A one-line receipt for a successful hand-in: how many game files, how many
+ * screenshots, and how big the dossier came out.
+ */
+function dossierReceipt(dir: string): string {
+  const countFiles = (path: string): number => {
+    let count = 0;
+    const stack = [path];
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      for (const entry of readdirSync(current, { withFileTypes: true })) {
+        if (entry.isDirectory()) stack.push(join(current, entry.name));
+        else if (entry.isFile()) count += 1;
+      }
+    }
+    return count;
+  };
+  let gameFiles = 0;
+  let shots = 0;
+  try {
+    gameFiles = countFiles(join(dir, 'game'));
+  } catch {
+    gameFiles = -1;
+  }
+  try {
+    shots = readdirSync(join(dir, 'screenshots'), { withFileTypes: true })
+      .filter((e) => e.isFile() && !e.name.startsWith('.')).length;
+  } catch {
+    shots = -1;
+  }
+  let dossierBytes = -1;
+  try {
+    dossierBytes = lstatSync(join(dir, 'dossier.json')).size;
+  } catch {
+    dossierBytes = -1;
+  }
+  return `main.ts: handed in ${gameFiles} game files and ${shots} screenshots; dossier.json is ${dossierBytes.toLocaleString('en-US')} bytes.`;
+}
 
 /**
  * Every refusal buildDossier would make of the handed-in tree under `caps`, one
